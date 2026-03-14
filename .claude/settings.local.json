@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/Lenovo/.claude//**)",
+      "Read(//c/Users/Lenovo/.claude/**)",
+      "WebFetch(domain:www.laravelboost.com)"
+    ]
+  }
+}
