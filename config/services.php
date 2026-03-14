@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'fakestore' => [
+        'url' => env('FAKESTORE_API_URL'),
+    ],
+
 ];
