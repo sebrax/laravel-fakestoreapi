@@ -14,7 +14,7 @@ class DeleteProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'reason' => ['sometimes', 'nullable', 'string'],
+            'reason' => ['required', 'string'],
         ];
     }
 }

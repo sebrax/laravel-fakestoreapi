@@ -3,7 +3,10 @@
     "allow": [
       "Read(//c/Users/Lenovo/.claude//**)",
       "Read(//c/Users/Lenovo/.claude/**)",
-      "WebFetch(domain:www.laravelboost.com)"
+      "WebFetch(domain:www.laravelboost.com)",
+      "Bash(php artisan:*)",
+      "Bash(ls:*)",
+      "Bash(php:*)"
     ]
   }
 }

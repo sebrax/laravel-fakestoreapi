@@ -5,12 +5,10 @@ namespace App\Services;
 use App\DTOs\ProductDto;
 use App\Exceptions\ProductDeletionException;
 use App\Models\Product;
-use App\Respositories\LogRepositoryInterface;
-use App\Respositories\ProductRepositoryInterface;
+use App\Repositories\LogRepositoryInterface;
+use App\Repositories\ProductRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 
 class ProductService
 {
@@ -25,13 +23,8 @@ class ProductService
      * Idempotent: creates new records, updates changed ones, skips identical ones.
      * Restores soft-deleted records if they reappear in the external API.
      */
-    private const IMPORT_RUN_KEY = 'import_run_id';
-
     public function import(): array
     {
-        $runId = (string) Str::uuid();
-        Cache::put(self::IMPORT_RUN_KEY, $runId, now()->addMinutes(10));
-
         $products = $this->fakestoreApiService->getProducts();
 
         $imported = 0;
@@ -39,21 +32,15 @@ class ProductService
         $skipped  = 0;
 
         foreach ($products as $productData) {
-            if (Cache::get(self::IMPORT_RUN_KEY) !== $runId) {
-                Log::info('Import superseded by a newer request', ['run_id' => $runId]);
-
-                return ['status' => 'superseded', 'imported' => $imported, 'updated' => $updated, 'skipped' => $skipped];
-            }
-
-            $dto      = ProductDto::fromApiResponse($productData);
-            $existing = $this->productRepository->findByExternalId($dto->externalId, withTrashed: true);
+            $dto = ProductDto::fromApiResponse($productData);
+            $existing = $this->productRepository->findByExternalId($dto->externalId, true);
 
             if (!$existing) {
                 $this->productRepository->create($dto->toArray());
                 $imported++;
                 Log::info('Product imported', [
                     'external_id' => $dto->externalId,
-                    'title'       => $dto->title,
+                    'title' => $dto->title,
                 ]);
             } elseif ($this->hasChanges($existing, $dto)) {
                 if ($existing->trashed()) {
@@ -86,7 +73,7 @@ class ProductService
     public function update(Product $product, array $data): Product
     {
         $updatable = Product::$updateable;
-        $changes   = [];
+        $changes = [];
 
         foreach ($updatable as $field) {
             if (!array_key_exists($field, $data)) {
@@ -110,9 +97,9 @@ class ProductService
             $this->logRepository->log($updated, 'update', $changes);
 
             Log::info('Product updated', [
-                'product_id'  => $updated->id,
+                'product_id' => $updated->id,
                 'external_id' => $updated->external_id,
-                'changes'     => $changes,
+                'changes' => $changes,
             ]);
         }
 
@@ -124,7 +111,7 @@ class ProductService
      *
      * @throws ProductDeletionException
      */
-    public function delete(Product $product, ?string $reason): void
+    public function delete(Product $product, string $reason): void
     {
         if ((float) $product->rating_rate > 4.5) {
             throw new ProductDeletionException(
@@ -133,15 +120,15 @@ class ProductService
         }
 
         $this->logRepository->log($product, 'delete', [
-            'reason' => $reason ?? 'No reason provided',
+            'reason' => $reason,
         ]);
 
         $this->productRepository->delete($product);
 
         Log::info('Product deleted', [
-            'product_id'  => $product->id,
+            'product_id' => $product->id,
             'external_id' => $product->external_id,
-            'reason'      => $reason,
+            'reason' => $reason,
         ]);
     }
 

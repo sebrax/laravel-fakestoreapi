@@ -2,10 +2,10 @@
 
 namespace App\Providers;
 
-use App\Respositories\LogRepository;
-use App\Respositories\LogRepositoryInterface;
-use App\Respositories\ProductRepository;
-use App\Respositories\ProductRepositoryInterface;
+use App\Repositories\LogRepository;
+use App\Repositories\LogRepositoryInterface;
+use App\Repositories\ProductRepository;
+use App\Repositories\ProductRepositoryInterface;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider

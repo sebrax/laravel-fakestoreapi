@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Respositories;
+namespace App\Repositories;
 
 use App\Models\Product;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;

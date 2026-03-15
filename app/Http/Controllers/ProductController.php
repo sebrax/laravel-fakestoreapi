@@ -19,9 +19,7 @@ class ProductController extends Controller
     {
         $result = $this->productService->import();
 
-        $status = ($result['status'] ?? null) === 'superseded' ? 202 : 200;
-
-        return response()->json($result, $status);
+        return response()->json($result);
     }
 
     public function index(ListProductsRequest $request): AnonymousResourceCollection

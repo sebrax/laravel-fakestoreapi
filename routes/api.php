@@ -14,7 +14,7 @@ Route::get('healthcheck', fn () => response()->json(
     ->name('healthcheck');
 
 Route::prefix('v1')->name('v1.')->group(function () {
-    Route::get('products/import', [ProductController::class, 'import'])->name('products.import');
+    Route::post('products/import', [ProductController::class, 'import'])->name('products.import');
     Route::get('products/statistics', [ProductController::class, 'statistics'])->name('products.statistics');
 
     Route::get('products', [ProductController::class, 'index'])->name('products.index');
